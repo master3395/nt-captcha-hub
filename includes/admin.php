@@ -92,7 +92,7 @@ function nt_captcha_hub_admin_page() {
         }
         nt_captcha_hub_admin_info_modal( $id, $providers[ $id ] );
     }
-    echo '<p>Only providers with keys can be used. With only hCaptcha keys configured, the live site stays on hCaptcha even if other providers are listed first.</p>';
+    echo '<p>Only providers with keys can be used. The first usable provider in the saved order is shown first. Other keyed providers can be used if that widget fails to load.</p>';
     echo '</div>';
     echo '<script src="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub-admin.js' ) ) . '" defer></script>';
 }
