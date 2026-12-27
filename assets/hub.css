@@ -55,6 +55,9 @@
 #nt-captcha-hub-admin .nt-hub-name {
     min-width: 12rem;
 }
+#nt-captcha-hub-admin .nt-hub-pricing {
+    min-width: 7.5rem;
+}
 #nt-captcha-hub-admin .nt-hub-keys.is-ready {
     font-weight: 600;
 }
