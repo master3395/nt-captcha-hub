@@ -32,7 +32,7 @@ function nt_captcha_hub_admin_page() {
     echo '<link rel="stylesheet" href="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub.css' ) ) . '">';
     echo '<div class="wrap" id="nt-captcha-hub-admin">';
     echo '<h2>Captcha Hub</h2>';
-    echo '<p>Drag providers to set fallback order. Edit a row to change that provider only. Info shows origin, docs, where to get keys, and the stored release date. If a widget fails to load, Captcha Hub tries the next enabled provider that has keys.</p>';
+    echo '<p>Drag providers to set fallback order. Edit a row to change that provider only. Info shows origin, docs, where to get keys, Released, and Latest updated. If a widget fails to load, Captcha Hub tries the next enabled provider that has keys.</p>';
     echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . ' A newer release date does not by itself mean stronger protection.</p>';
     if ( $notice !== '' ) {
         echo $notice;
@@ -57,7 +57,6 @@ function nt_captcha_hub_admin_page() {
         echo '<li class="nt-hub-row" draggable="true" data-id="' . yourls_esc_attr( $id ) . '">';
         echo '<span class="nt-hub-drag" title="Drag to reorder" aria-hidden="true">&#9776;</span>';
         echo '<strong class="nt-hub-name">' . yourls_esc_html( $providers[ $id ]['label'] ) . '</strong>';
-        echo '<span class="nt-hub-released">Released ' . yourls_esc_html( nt_captcha_hub_provider_release_label( $id ) ) . '</span>';
         echo '<label class="nt-hub-enabled"><input type="checkbox" name="enabled[' . yourls_esc_attr( $id ) . ']" value="1"' . ( $enabled ? ' checked' : '' ) . '> Enabled</label>';
         echo '<span class="nt-hub-keys' . ( $configured ? ' is-ready' : '' ) . '">' . ( $configured ? 'Keys configured' : 'Keys missing' ) . '</span>';
         echo '<span class="nt-hub-moves">';
@@ -111,6 +110,10 @@ function nt_captcha_hub_admin_info_modal( $id, array $provider ) {
     echo '<p><strong>Released:</strong> ' . yourls_esc_html( nt_captcha_hub_provider_release_label( $id ) ) . '</p>';
     if ( !empty( $info['released_note'] ) ) {
         echo '<p>' . yourls_esc_html( $info['released_note'] ) . '</p>';
+    }
+    echo '<p><strong>Latest updated:</strong> ' . yourls_esc_html( nt_captcha_hub_provider_updated_label( $id ) ) . '</p>';
+    if ( !empty( $info['updated_note'] ) ) {
+        echo '<p>' . yourls_esc_html( $info['updated_note'] ) . '</p>';
     }
     echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . '</p>';
     echo '<p>' . yourls_esc_html( $info['keys_help'] ) . '</p>';

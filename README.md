@@ -34,16 +34,17 @@ Secrets are stored in the YOURLS options table. The settings page only shows a m
 - Keep the previous captcha plugin active until Captcha Hub is configured with the same provider the site already uses.
 - Turnstile, Friendly Captcha, reCAPTCHA, and mCaptcha stay unused until their keys are saved.
 - With only hCaptcha keys configured, live forms stay on hCaptcha.
-- Each settings row shows a stored release date, or Unknown when a full date could not be verified. Dates are not fetched live.
+- Dates belong in each provider Info view as Released and Latest updated. The compact settings list does not show dates.
+- Dates are stored in the plugin and are not fetched live. Unknown is used only when a date cannot be verified.
 - A newer date does not automatically mean stronger protection. Current protection depends on the provider, keys, and server-side verification.
 
 ## Release date sources
 
 These dates are stored in `includes/provider-info.php`.
 
-- Cloudflare Turnstile: 2022-09-28. https://blog.cloudflare.com/turnstile-private-captcha-alternative/
-- Google reCAPTCHA v2: 2014-12-03. https://security.googleblog.com/2014/12/are-you-robot-introducing-no-captcha.html
-- Google reCAPTCHA v3: 2018-10-29. https://security.googleblog.com/2018/10/introducing-recaptcha-v3-new-way-to.html
-- Friendly Captcha: 2024-10-07, Friendly Captcha v2 public launch. https://developer.friendlycaptcha.com/blog/launching-v2
-- hCaptcha: Unknown. Official about, blog, and docs pages did not publish a full original release date.
-- mCaptcha: Unknown. Official site, docs, and GitHub did not publish a verified original public release date.
+- Cloudflare Turnstile: Released 2022-09-28, Latest updated 2026-11-13. https://blog.cloudflare.com/turnstile-private-captcha-alternative/ and https://developers.cloudflare.com/turnstile/changelog/
+- Google reCAPTCHA v2: Released 2014-12-03, Latest updated 2026-12-16. https://security.googleblog.com/2014/12/are-you-robot-introducing-no-captcha.html and https://cloud.google.com/recaptcha/docs/release-notes
+- Google reCAPTCHA v3: Released 2018-10-29, Latest updated 2026-12-16. https://security.googleblog.com/2018/10/introducing-recaptcha-v3-new-way-to.html and https://cloud.google.com/recaptcha/docs/release-notes
+- hCaptcha: Released 2018-06-01, Latest updated 2026-12-26. Official announcement https://medium.com/@hCaptcha/announcing-hcaptcha-com-4c5854c5dd5 and GitHub release https://github.com/hCaptcha/hcaptcha-python/releases/tag/1.0.1
+- Friendly Captcha: Released 2020, Latest updated 2026-11-11. Official docs say the product launched in 2020; the exact day was not published. This plugin uses Friendly Captcha v2. https://developer.friendlycaptcha.com/blog/archive and https://www.npmjs.com/package/@friendlycaptcha/sdk
+- mCaptcha: Released 2021-05-26, Latest updated 2025-10-07. https://mcaptcha.org/blog/say-hello-to-mcaptcha/ and https://github.com/mCaptcha/mCaptcha
