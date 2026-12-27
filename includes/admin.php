@@ -32,7 +32,7 @@ function nt_captcha_hub_admin_page() {
     echo '<link rel="stylesheet" href="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub.css' ) ) . '">';
     echo '<div class="wrap" id="nt-captcha-hub-admin">';
     echo '<h2>Captcha Hub</h2>';
-    echo '<p>Drag providers to set fallback order. Edit a row to change that provider only. Each row shows whether the provider is free, paid, or self-hosted. Info shows origin, docs, where to get keys, Released, Latest updated, and pricing. If a widget fails to load, Captcha Hub tries the next enabled provider that has keys.</p>';
+    echo '<p>Drag providers to set fallback order. Edit a row to change that provider only. Each row shows whether the provider is free, paid, or self-hosted. Info shows origin, docs, where to get keys, Released, Latest updated, pricing, and the official tiers. If a widget fails to load, Captcha Hub tries the next enabled provider that has keys.</p>';
     echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . ' A newer release date does not by itself mean stronger protection.</p>';
     if ( $notice !== '' ) {
         echo $notice;
@@ -119,6 +119,25 @@ function nt_captcha_hub_admin_info_modal( $id, array $provider ) {
     echo '<p><strong>Pricing:</strong> ' . yourls_esc_html( nt_captcha_hub_provider_pricing_label( $id ) ) . '</p>';
     if ( !empty( $info['pricing_note'] ) ) {
         echo '<p>' . yourls_esc_html( $info['pricing_note'] ) . '</p>';
+    }
+    $tiers = isset( $info['tiers'] ) && is_array( $info['tiers'] ) ? $info['tiers'] : array();
+    if ( !empty( $tiers ) ) {
+        echo '<p><strong>Tiers:</strong></p>';
+        echo '<ul class="nt-hub-info-tiers">';
+        foreach ( $tiers as $tier ) {
+            if ( !is_array( $tier ) ) {
+                continue;
+            }
+            $name    = isset( $tier['name'] ) ? trim( (string) $tier['name'] ) : '';
+            $cost    = isset( $tier['cost'] ) ? trim( (string) $tier['cost'] ) : '';
+            $meaning = isset( $tier['meaning'] ) ? trim( (string) $tier['meaning'] ) : '';
+            if ( $name === '' || $cost === '' || $meaning === '' ) {
+                continue;
+            }
+            echo '<li><strong>' . yourls_esc_html( $name ) . ':</strong> ' . yourls_esc_html( $cost ) . '. ' . yourls_esc_html( $meaning ) . '</li>';
+        }
+        echo '</ul>';
+        echo '<p>A free tier does not mean stronger protection. Current protection still depends on the provider, keys, and server-side verification.</p>';
     }
     echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . '</p>';
     echo '<p>' . yourls_esc_html( $info['keys_help'] ) . '</p>';

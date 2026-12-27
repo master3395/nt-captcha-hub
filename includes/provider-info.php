@@ -170,7 +170,12 @@ function nt_captcha_hub_provider_info_catalog() {
 function nt_captcha_hub_provider_info( $id ) {
     $catalog = nt_captcha_hub_provider_info_catalog();
     $id      = (string) $id;
-    return isset( $catalog[ $id ] ) ? $catalog[ $id ] : null;
+    if ( !isset( $catalog[ $id ] ) ) {
+        return null;
+    }
+    $info          = $catalog[ $id ];
+    $info['tiers'] = function_exists( 'nt_captcha_hub_provider_tiers' ) ? nt_captcha_hub_provider_tiers( $id ) : array();
+    return $info;
 }
 
 function nt_captcha_hub_provider_date_value( $id, $field ) {

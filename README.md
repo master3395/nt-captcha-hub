@@ -35,7 +35,8 @@ Secrets are stored in the YOURLS options table. The settings page only shows a m
 - Turnstile, Friendly Captcha, reCAPTCHA, and mCaptcha stay unused until their keys are saved.
 - With only hCaptcha keys configured, live forms stay on hCaptcha.
 - Dates belong in each provider Info view as Released and Latest updated. The compact settings list does not show dates.
-- Each settings row shows a stored pricing label such as Free tier, Free and paid, or Self-hosted. Info repeats that label and links to the official pricing page.
+- Each settings row shows a stored pricing label such as Free tier, Free and paid, or Self-hosted. Info repeats that label, lists the official tiers, and links to the official pricing page.
+- A free tier does not mean stronger protection.
 - Dates and pricing labels are stored in the plugin and are not fetched live. Unknown is used only when a date cannot be verified.
 - A newer date does not automatically mean stronger protection. Current protection depends on the provider, keys, and server-side verification.
 - A free tier does not mean the provider is free for every usage level. Check the official pricing page before relying on it.
@@ -55,8 +56,8 @@ These dates are stored in `includes/provider-info.php`.
 
 These labels are stored in `includes/provider-info.php`.
 
-- hCaptcha: Free tier. Basic is free; Pro and Enterprise are paid. https://www.hcaptcha.com/pricing
-- Cloudflare Turnstile: Free tier. Free plan plus paid Enterprise. https://developers.cloudflare.com/turnstile/plans/
-- Google reCAPTCHA v2 and v3: Free tier. Essentials is free up to 10,000 assessments per organization each month; higher tiers can incur charges. https://cloud.google.com/security/products/recaptcha
-- Friendly Captcha: Free and paid. Paid monthly plans, plus a free non-commercial low-traffic plan. https://friendlycaptcha.com/
+- hCaptcha: Free tier. Basic (Free) is listed at $0 with no trial or end date on the official pricing page. Pro and Enterprise are paid. https://www.hcaptcha.com/pricing
+- Cloudflare Turnstile: Free tier. Free plan plus paid Enterprise. The official plans page does not list an end date for Free. https://developers.cloudflare.com/turnstile/plans/
+- Google reCAPTCHA v2 and v3: Free tier. Essentials is free up to 10,000 assessments per organization each calendar month; Premium and Enterprise can incur charges. https://cloud.google.com/security/products/recaptcha and https://cloud.google.com/recaptcha/docs/billing-information
+- Friendly Captcha: Free and paid. Paid monthly plans with a 30-day trial, plus a free non-commercial low-traffic plan. https://friendlycaptcha.com/
 - mCaptcha: Self-hosted. Official site says the software will always be free; this plugin uses your own instance. https://mcaptcha.org/
