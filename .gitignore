@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+config.local.php
+Test/inventory-*.sh
+Test/resume-state.sh
+Test/backup-live.sh
+Test/active-plugins.sh
+Test/inventory-upload-frontend.sh
+Test/deploy-*.sh
+Test/verify-*.sh
+Test/migrate-*.php
+Test/cutover-*.sh

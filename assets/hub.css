@@ -1,0 +1,21 @@
+.nt-captcha-hub {
+    margin: 0.85rem 0 0.4rem;
+    display: flex;
+    justify-content: center;
+}
+.nt-captcha-hub-widget {
+    max-width: 100%;
+}
+.nt-captcha-hub-mcaptcha {
+    width: 100%;
+    max-width: 320px;
+    min-height: 80px;
+}
+.nt-captcha-hub-mcaptcha iframe {
+    width: 100%;
+    min-height: 80px;
+    border: 0;
+}
+.nt-captcha-hub-error {
+    margin: 0.6rem 0;
+}
