@@ -1,7 +1,8 @@
 .nt-captcha-hub {
     margin: 0.85rem 0 0.4rem;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
 }
 .nt-captcha-hub-widget {
     max-width: 100%;
@@ -16,6 +17,103 @@
     min-height: 80px;
     border: 0;
 }
-.nt-captcha-hub-error {
+.nt-captcha-hub-error,
+.nt-captcha-hub-fallback-msg {
     margin: 0.6rem 0;
+}
+.nt-captcha-hub[data-blocked="1"] .nt-captcha-hub-fallback-msg {
+    display: block;
+}
+
+#nt-captcha-hub-admin .nt-hub-provider-list {
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+    max-width: 52rem;
+}
+#nt-captcha-hub-admin .nt-hub-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.8rem;
+    margin: 0 0 0.45rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(127, 127, 127, 0.45);
+    border-radius: 6px;
+    background: rgba(127, 127, 127, 0.08);
+    cursor: grab;
+}
+#nt-captcha-hub-admin .nt-hub-row.is-dragging {
+    opacity: 0.55;
+}
+#nt-captcha-hub-admin .nt-hub-drag {
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: grab;
+    user-select: none;
+}
+#nt-captcha-hub-admin .nt-hub-name {
+    min-width: 12rem;
+}
+#nt-captcha-hub-admin .nt-hub-released {
+    min-width: 9.5rem;
+}
+#nt-captcha-hub-admin .nt-hub-keys.is-ready {
+    font-weight: 600;
+}
+#nt-captcha-hub-admin .nt-hub-row-actions {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 0.4rem;
+}
+#nt-captcha-hub-admin .nt-hub-edit,
+#nt-captcha-hub-admin .nt-hub-info,
+#nt-captcha-hub-admin .nt-hub-up,
+#nt-captcha-hub-admin .nt-hub-down,
+#nt-captcha-hub-admin .nt-hub-modal-actions button {
+    cursor: pointer;
+}
+.nt-hub-info-links {
+    margin: 0.4rem 0 0.8rem 1.1rem;
+    padding: 0;
+}
+.nt-hub-modal[hidden] {
+    display: none !important;
+}
+.nt-hub-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.nt-hub-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+.nt-hub-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: 1rem 1.1rem 0.8rem;
+    border: 1px solid rgba(127, 127, 127, 0.5);
+    border-radius: 8px;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.nt-hub-modal-dialog h3 {
+    margin-top: 0;
+}
+.nt-hub-modal-dialog input[type="text"],
+.nt-hub-modal-dialog input[type="password"],
+.nt-hub-modal-dialog input[type="url"],
+.nt-hub-modal-dialog select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }

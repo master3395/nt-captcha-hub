@@ -64,6 +64,6 @@ function nt_captcha_hub_hcaptcha_widget( array $settings, $surface ) {
     return '<div class="nt-captcha-hub-widget h-captcha" data-sitekey="' . yourls_esc_attr( $settings['site_key'] ) . '"></div>';
 }
 
-function nt_captcha_hub_hcaptcha_scripts() {
-    return '<script src="https://js.hcaptcha.com/1/api.js" async defer></script>';
+function nt_captcha_hub_hcaptcha_scripts( array $settings = null ) {
+    return '<script src="https://js.hcaptcha.com/1/api.js" async defer data-nt-captcha-provider="hcaptcha"></script>';
 }

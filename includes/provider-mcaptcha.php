@@ -85,7 +85,7 @@ function nt_captcha_hub_mcaptcha_widget( array $settings, $surface ) {
         . '</div>';
 }
 
-function nt_captcha_hub_mcaptcha_scripts() {
+function nt_captcha_hub_mcaptcha_scripts( array $settings = null ) {
     $asset = yourls_plugin_url( dirname( __DIR__ ) ) . '/assets/hub-mcaptcha.js?v=' . rawurlencode( NT_CAPTCHA_HUB_VERSION );
-    return '<script src="' . yourls_esc_attr( $asset ) . '" defer></script>';
+    return '<script src="' . yourls_esc_attr( $asset ) . '" defer data-nt-captcha-provider="mcaptcha"></script>';
 }

@@ -98,6 +98,6 @@ function nt_captcha_hub_turnstile_widget( array $settings, $surface ) {
     return '<div class="nt-captcha-hub-widget cf-turnstile" data-sitekey="' . yourls_esc_attr( $settings['site_key'] ) . '" data-action="' . yourls_esc_attr( $action ) . '"></div>';
 }
 
-function nt_captcha_hub_turnstile_scripts() {
-    return '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+function nt_captcha_hub_turnstile_scripts( array $settings = null ) {
+    return '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer data-nt-captcha-provider="turnstile"></script>';
 }

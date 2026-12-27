@@ -35,6 +35,7 @@
             bindForm(forms[i]);
         }
     }
+    window.ntCaptchaHubBindV3 = boot;
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
     } else {

@@ -7,28 +7,43 @@ function nt_captcha_hub_asset( $file ) {
     return yourls_plugin_url( dirname( __DIR__ ) ) . '/assets/' . $file . '?v=' . rawurlencode( NT_CAPTCHA_HUB_VERSION );
 }
 
+function nt_captcha_hub_json_attr( $data ) {
+    $json = json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+    if ( !is_string( $json ) ) {
+        $json = '[]';
+    }
+    return yourls_esc_attr( $json );
+}
+
 function nt_captcha_hub_widget_html( $surface, array $settings = null ) {
     if ( $settings === null ) {
         $settings = nt_captcha_hub_settings();
     }
-    $provider = nt_captcha_hub_provider( $settings['provider'] );
-    if ( $provider === null || empty( $provider['widget'] ) || !nt_captcha_hub_provider_ready( $settings ) ) {
+    $chain = nt_captcha_hub_chain_for_surface( $surface, $settings );
+    if ( empty( $chain ) ) {
         return '';
     }
-    $widget = call_user_func( $provider['widget'], $settings, $surface );
+    $first  = $chain[0];
     $css    = '<link rel="stylesheet" href="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub.css' ) ) . '">';
-    return $css . '<div class="nt-captcha-hub" data-surface="' . yourls_esc_attr( $surface ) . '">' . $widget . '</div>';
+    $html   = $css . '<div class="nt-captcha-hub" data-surface="' . yourls_esc_attr( $surface ) . '" data-index="0" data-ready="0" data-blocked="0" data-chain="' . nt_captcha_hub_json_attr( $chain ) . '">';
+    $html  .= '<input type="hidden" name="nt_captcha_hub_provider" value="' . yourls_esc_attr( $first['id'] ) . '">';
+    $html  .= '<div class="nt-captcha-hub-slot">' . $first['widget'] . '</div>';
+    $html  .= '<p class="nt-captcha-hub-fallback-msg" hidden>The captcha challenge could not be loaded. Please refresh the page and try again.</p>';
+    $html  .= '</div>';
+    return $html;
 }
 
 function nt_captcha_hub_scripts_html( array $settings = null ) {
     if ( $settings === null ) {
         $settings = nt_captcha_hub_settings();
     }
-    $provider = nt_captcha_hub_provider( $settings['provider'] );
-    if ( $provider === null || empty( $provider['scripts'] ) || !nt_captcha_hub_provider_ready( $settings ) ) {
+    $chain = nt_captcha_hub_chain_for_surface( 'shorten', $settings );
+    if ( empty( $chain ) ) {
         return '';
     }
-    return call_user_func( $provider['scripts'] );
+    $scripts  = $chain[0]['scripts'];
+    $scripts .= '<script src="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub-failover.js' ) ) . '" defer></script>';
+    return $scripts;
 }
 
 function nt_captcha_hub_login_widget() {
@@ -101,7 +116,7 @@ function nt_captcha_hub_form_has_widget( $html, $surface ) {
 }
 
 function nt_captcha_hub_markup_has_challenge( $markup ) {
-    $needles = array( 'h-captcha', 'g-recaptcha', 'cf-turnstile', 'frc-captcha', 'nt-captcha-hub-widget', 'mcaptcha__token' );
+    $needles = array( 'h-captcha', 'g-recaptcha', 'cf-turnstile', 'frc-captcha', 'nt-captcha-hub-widget', 'nt-captcha-hub-v3', 'mcaptcha__token', 'nt-captcha-hub' );
     foreach ( $needles as $needle ) {
         if ( nt_captcha_hub_str_contains( $markup, $needle ) ) {
             return true;

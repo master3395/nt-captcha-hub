@@ -42,26 +42,43 @@ function nt_captcha_hub_verify_token( $token, $surface, array $settings = null )
     if ( $settings === null ) {
         $settings = nt_captcha_hub_settings();
     }
-    $provider = nt_captcha_hub_provider( $settings['provider'] );
+    $id = isset( $settings['provider'] ) ? (string) $settings['provider'] : '';
+    if ( function_exists( 'nt_captcha_hub_resolve_verify_provider' ) ) {
+        $resolved = nt_captcha_hub_resolve_verify_provider( $settings );
+        if ( $resolved !== '' ) {
+            $id = $resolved;
+        }
+    }
+    $provider = nt_captcha_hub_provider( $id );
     if ( $provider === null || empty( $provider['verify'] ) ) {
         return false;
     }
-    if ( !nt_captcha_hub_provider_ready( $settings ) ) {
+    $overlay = nt_captcha_hub_settings_for_provider( $id, $settings );
+    if ( !nt_captcha_hub_provider_configured( $id, $settings ) ) {
         return false;
     }
-    return (bool) call_user_func( $provider['verify'], $token, $surface, $settings );
+    if ( $token === '' ) {
+        $token = nt_captcha_hub_read_token( $provider );
+    }
+    return (bool) call_user_func( $provider['verify'], $token, $surface, $overlay );
 }
 
-function nt_captcha_hub_probe_secret( array $settings = null ) {
+function nt_captcha_hub_probe_secret( $provider_id = '', array $settings = null ) {
     if ( $settings === null ) {
         $settings = nt_captcha_hub_settings();
     }
-    $provider = nt_captcha_hub_provider( $settings['provider'] );
+    $id = (string) $provider_id;
+    if ( $id === '' ) {
+        $usable = nt_captcha_hub_usable_provider_ids( $settings );
+        $id     = !empty( $usable ) ? $usable[0] : (string) $settings['provider'];
+    }
+    $provider = nt_captcha_hub_provider( $id );
     if ( $provider === null || empty( $provider['probe'] ) ) {
         return array( 'ok' => false, 'message' => 'This provider cannot be tested.' );
     }
-    if ( !nt_captcha_hub_provider_ready( $settings ) ) {
+    if ( !nt_captcha_hub_provider_configured( $id, $settings ) ) {
         return array( 'ok' => false, 'message' => 'Save a site key and secret before testing.' );
     }
-    return call_user_func( $provider['probe'], $settings );
+    $overlay = nt_captcha_hub_settings_for_provider( $id, $settings );
+    return call_user_func( $provider['probe'], $overlay );
 }

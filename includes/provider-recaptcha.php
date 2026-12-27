@@ -108,8 +108,8 @@ function nt_captcha_hub_recaptcha_v2_widget( array $settings, $surface ) {
     return '<div class="nt-captcha-hub-widget g-recaptcha" data-sitekey="' . yourls_esc_attr( $settings['site_key'] ) . '"></div>';
 }
 
-function nt_captcha_hub_recaptcha_v2_scripts() {
-    return '<script src="https://www.google.com/recaptcha/api.js" async defer></script>';
+function nt_captcha_hub_recaptcha_v2_scripts( array $settings = null ) {
+    return '<script src="https://www.google.com/recaptcha/api.js" async defer data-nt-captcha-provider="recaptcha_v2"></script>';
 }
 
 function nt_captcha_hub_recaptcha_v3_widget( array $settings, $surface ) {
@@ -117,9 +117,11 @@ function nt_captcha_hub_recaptcha_v3_widget( array $settings, $surface ) {
     return '<input type="hidden" name="g-recaptcha-response" class="nt-captcha-hub-v3" data-sitekey="' . yourls_esc_attr( $settings['site_key'] ) . '" data-action="' . yourls_esc_attr( $action ) . '">';
 }
 
-function nt_captcha_hub_recaptcha_v3_scripts() {
-    $settings = nt_captcha_hub_settings();
+function nt_captcha_hub_recaptcha_v3_scripts( array $settings = null ) {
+    if ( $settings === null ) {
+        $settings = nt_captcha_hub_settings_for_provider( 'recaptcha_v3' );
+    }
     $src      = 'https://www.google.com/recaptcha/api.js?render=' . rawurlencode( $settings['site_key'] );
     $asset    = yourls_plugin_url( dirname( __DIR__ ) ) . '/assets/hub-v3.js?v=' . rawurlencode( NT_CAPTCHA_HUB_VERSION );
-    return '<script src="' . yourls_esc_attr( $src ) . '"></script><script src="' . yourls_esc_attr( $asset ) . '" defer></script>';
+    return '<script src="' . yourls_esc_attr( $src ) . '" data-nt-captcha-provider="recaptcha_v3"></script><script src="' . yourls_esc_attr( $asset ) . '" defer></script>';
 }

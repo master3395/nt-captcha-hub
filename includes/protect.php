@@ -3,7 +3,19 @@ if ( !defined( 'YOURLS_ABSPATH' ) ) {
     die();
 }
 
+function nt_captcha_hub_maybe_upgrade_option() {
+    $saved = yourls_get_option( NT_CAPTCHA_HUB_OPTION, array() );
+    if ( !is_array( $saved ) ) {
+        return;
+    }
+    if ( isset( $saved['keys'] ) && is_array( $saved['keys'] ) && isset( $saved['provider_order'] ) ) {
+        return;
+    }
+    nt_captcha_hub_save_settings( nt_captcha_hub_normalize_settings( $saved ) );
+}
+
 function nt_captcha_hub_boot() {
+    nt_captcha_hub_maybe_upgrade_option();
     if ( nt_captcha_hub_is_public_home() ) {
         nt_captcha_hub_handle_public_posts();
         ob_start();
@@ -64,15 +76,6 @@ function nt_captcha_hub_handle_public_posts() {
     }
 }
 
-function nt_captcha_hub_current_token() {
-    $settings = nt_captcha_hub_settings();
-    $provider = nt_captcha_hub_provider( $settings['provider'] );
-    if ( $provider === null ) {
-        return '';
-    }
-    return nt_captcha_hub_read_token( $provider );
-}
-
 function nt_captcha_hub_guard_shorten_post() {
     if ( !nt_captcha_hub_surface_enabled( 'shorten' ) ) {
         return;
@@ -81,10 +84,9 @@ function nt_captcha_hub_guard_shorten_post() {
         return;
     }
     if ( !nt_captcha_hub_provider_ready() ) {
-        yourls_die( 'Captcha Hub is enabled for public shorten, but the selected provider is not fully configured.', 'Captcha required', 403 );
+        yourls_die( 'Captcha Hub is enabled for public shorten, but no captcha provider is fully configured.', 'Captcha required', 403 );
     }
-    $token = nt_captcha_hub_current_token();
-    if ( !nt_captcha_hub_verify_token( $token, 'shorten' ) ) {
+    if ( !nt_captcha_hub_verify_posted( 'shorten' ) ) {
         yourls_die( 'The captcha check did not succeed. Please go back and try again.', 'Captcha required', 403 );
     }
 }
@@ -95,11 +97,10 @@ function nt_captcha_hub_guard_upload_post() {
     }
     if ( !nt_captcha_hub_provider_ready() ) {
         $_POST['frontend_upload'] = '0';
-        $GLOBALS['nt_captcha_hub_upload_error'] = 'Captcha Hub is enabled for upload, but the selected provider is not fully configured.';
+        $GLOBALS['nt_captcha_hub_upload_error'] = 'Captcha Hub is enabled for upload, but no captcha provider is fully configured.';
         return;
     }
-    $token = nt_captcha_hub_current_token();
-    if ( !nt_captcha_hub_verify_token( $token, 'upload' ) ) {
+    if ( !nt_captcha_hub_verify_posted( 'upload' ) ) {
         $_POST['frontend_upload'] = '0';
         $GLOBALS['nt_captcha_hub_upload_error'] = 'The captcha check did not succeed. Please try the upload again.';
     }
@@ -120,11 +121,10 @@ function nt_captcha_hub_verify_admin_login() {
     }
     if ( !nt_captcha_hub_provider_ready() ) {
         yourls_do_action( 'login_failed' );
-        yourls_login_screen( 'Captcha Hub is enabled for admin login, but the selected provider is not fully configured.' );
+        yourls_login_screen( 'Captcha Hub is enabled for admin login, but no captcha provider is fully configured.' );
         exit;
     }
-    $token = nt_captcha_hub_current_token();
-    if ( !nt_captcha_hub_verify_token( $token, 'admin' ) ) {
+    if ( !nt_captcha_hub_verify_posted( 'admin' ) ) {
         yourls_do_action( 'login_failed' );
         yourls_login_screen( 'Please complete the captcha challenge before logging in.' );
         exit;

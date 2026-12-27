@@ -71,7 +71,7 @@ function nt_captcha_hub_friendly_widget( array $settings, $surface ) {
     return '<div class="nt-captcha-hub-widget frc-captcha" data-sitekey="' . yourls_esc_attr( $settings['site_key'] ) . '"></div>';
 }
 
-function nt_captcha_hub_friendly_scripts() {
-    return '<script type="module" src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@1.1.5/site.min.js" async defer></script>'
-        . '<script nomodule src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@1.1.5/site.compat.min.js" async defer></script>';
+function nt_captcha_hub_friendly_scripts( array $settings = null ) {
+    return '<script type="module" src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@1.1.5/site.min.js" async defer data-nt-captcha-provider="friendly"></script>'
+        . '<script nomodule src="https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@1.1.5/site.compat.min.js" async defer data-nt-captcha-provider="friendly"></script>';
 }

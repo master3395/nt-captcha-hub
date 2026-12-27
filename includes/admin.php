@@ -15,7 +15,9 @@ function nt_captcha_hub_admin_page() {
     }
 
     $notice = '';
-    if ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) === 'POST' && isset( $_POST['nt_captcha_hub_save'] ) ) {
+    if ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) === 'POST' && isset( $_POST['nt_captcha_hub_save_provider'] ) ) {
+        $notice = nt_captcha_hub_admin_save_provider();
+    } elseif ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) === 'POST' && isset( $_POST['nt_captcha_hub_save'] ) ) {
         $notice = nt_captcha_hub_admin_save();
     } elseif ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) === 'POST' && isset( $_POST['nt_captcha_hub_test'] ) ) {
         $notice = nt_captcha_hub_admin_test();
@@ -24,96 +26,139 @@ function nt_captcha_hub_admin_page() {
     $settings  = nt_captcha_hub_settings();
     $providers = nt_captcha_hub_providers();
     $nonce     = yourls_create_nonce( 'nt_captcha_hub' );
-    $masked    = nt_captcha_hub_mask_secret( $settings['secret'] );
-    $ready     = nt_captcha_hub_provider_ready( $settings );
+    $usable    = nt_captcha_hub_usable_provider_ids( $settings );
+    $first     = !empty( $usable ) ? $usable[0] : '';
 
+    echo '<link rel="stylesheet" href="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub.css' ) ) . '">';
     echo '<div class="wrap" id="nt-captcha-hub-admin">';
     echo '<h2>Captcha Hub</h2>';
-    echo '<p>Choose one captcha provider for admin login, public shorten, and upload. Secrets stay on the server and are never shown in full.</p>';
+    echo '<p>Drag providers to set fallback order. Edit a row to change that provider only. Info shows origin, docs, where to get keys, and the stored release date. If a widget fails to load, Captcha Hub tries the next enabled provider that has keys.</p>';
+    echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . ' A newer release date does not by itself mean stronger protection.</p>';
     if ( $notice !== '' ) {
         echo $notice;
     }
-    echo '<p>Current provider: <strong>' . yourls_esc_html( $providers[ $settings['provider'] ]['label'] ?? $settings['provider'] ) . '</strong>. ';
-    echo $ready ? 'Provider keys are configured.' : 'Provider keys are incomplete, so protected forms fail closed after legacy captcha is turned off.';
-    echo '</p>';
-
-    echo '<form method="post" action="">';
-    echo '<input type="hidden" name="nonce" value="' . yourls_esc_attr( $nonce ) . '">';
-    echo '<p><label for="nt-provider">Provider</label><br><select id="nt-provider" name="provider">';
-    foreach ( $providers as $id => $provider ) {
-        $sel = $settings['provider'] === $id ? ' selected' : '';
-        echo '<option value="' . yourls_esc_attr( $id ) . '"' . $sel . '>' . yourls_esc_html( $provider['label'] ) . '</option>';
+    if ( $first !== '' ) {
+        echo '<p>First usable provider: <strong>' . yourls_esc_html( $providers[ $first ]['label'] ?? $first ) . '</strong>. Unconfigured providers are skipped.</p>';
+    } else {
+        echo '<p>No enabled provider has keys yet, so protected forms fail closed.</p>';
     }
-    echo '</select></p>';
 
-    echo '<p><label for="nt-site-key">Site key</label><br>';
-    echo '<input type="text" id="nt-site-key" name="site_key" value="' . yourls_esc_attr( $settings['site_key'] ) . '" size="60" autocomplete="off"></p>';
+    echo '<form method="post" action="" id="nt-captcha-hub-form">';
+    echo '<input type="hidden" name="nonce" value="' . yourls_esc_attr( $nonce ) . '">';
+    echo '<input type="hidden" name="provider_order" id="nt-provider-order" value="' . yourls_esc_attr( implode( ',', $settings['provider_order'] ) ) . '">';
 
-    echo '<p><label for="nt-secret">Secret key</label><br>';
-    echo '<input type="password" id="nt-secret" name="secret" value="" size="60" autocomplete="new-password" placeholder="' . yourls_esc_attr( $masked !== '' ? $masked : 'Paste a new secret' ) . '">';
-    echo '<br><small>Leave blank to keep the stored secret. Current value: ' . yourls_esc_html( $masked !== '' ? $masked : 'not set' ) . '</small></p>';
+    echo '<ul id="nt-hub-provider-list" class="nt-hub-provider-list">';
+    foreach ( $settings['provider_order'] as $id ) {
+        if ( !isset( $providers[ $id ] ) ) {
+            continue;
+        }
+        $configured = nt_captcha_hub_provider_configured( $id, $settings );
+        $enabled    = nt_captcha_hub_provider_enabled( $id, $settings );
+        echo '<li class="nt-hub-row" draggable="true" data-id="' . yourls_esc_attr( $id ) . '">';
+        echo '<span class="nt-hub-drag" title="Drag to reorder" aria-hidden="true">&#9776;</span>';
+        echo '<strong class="nt-hub-name">' . yourls_esc_html( $providers[ $id ]['label'] ) . '</strong>';
+        echo '<span class="nt-hub-released">Released ' . yourls_esc_html( nt_captcha_hub_provider_release_label( $id ) ) . '</span>';
+        echo '<label class="nt-hub-enabled"><input type="checkbox" name="enabled[' . yourls_esc_attr( $id ) . ']" value="1"' . ( $enabled ? ' checked' : '' ) . '> Enabled</label>';
+        echo '<span class="nt-hub-keys' . ( $configured ? ' is-ready' : '' ) . '">' . ( $configured ? 'Keys configured' : 'Keys missing' ) . '</span>';
+        echo '<span class="nt-hub-moves">';
+        echo '<button type="button" class="nt-hub-up" aria-label="Move up">Up</button> ';
+        echo '<button type="button" class="nt-hub-down" aria-label="Move down">Down</button>';
+        echo '</span>';
+        echo '<span class="nt-hub-row-actions">';
+        echo '<button type="button" class="nt-hub-info" data-provider="' . yourls_esc_attr( $id ) . '">Info</button>';
+        echo '<button type="button" class="nt-hub-edit" data-provider="' . yourls_esc_attr( $id ) . '">Edit</button>';
+        echo '</span>';
+        echo '</li>';
+    }
+    echo '</ul>';
 
     echo '<p><label><input type="checkbox" name="protect_admin" value="1"' . ( $settings['protect_admin'] === '1' ? ' checked' : '' ) . '> Protect admin login</label><br>';
     echo '<label><input type="checkbox" name="protect_shorten" value="1"' . ( $settings['protect_shorten'] === '1' ? ' checked' : '' ) . '> Protect public shorten</label><br>';
-    echo '<label><input type="checkbox" name="protect_upload" value="1"' . ( $settings['protect_upload'] === '1' ? ' checked' : '' ) . '> Protect upload and shorten</label></p>';
+    echo '<label><input type="checkbox" name="protect_upload" value="1"' . ( $settings['protect_upload'] === '1' ? ' checked' : '' ) . '> Protect upload</label></p>';
 
-    echo '<p><label for="nt-v3-score">reCAPTCHA v3 minimum score</label><br>';
-    echo '<input type="text" id="nt-v3-score" name="recaptcha_v3_score" value="' . yourls_esc_attr( $settings['recaptcha_v3_score'] ) . '" size="6"></p>';
+    echo '<p><button type="submit" name="nt_captcha_hub_save" value="1">Save order and protection</button></p>';
 
-    echo '<p><label for="nt-frc">Friendly Captcha endpoint</label><br><select id="nt-frc" name="friendly_endpoint">';
-    echo '<option value="global"' . ( $settings['friendly_endpoint'] === 'global' ? ' selected' : '' ) . '>Global</option>';
-    echo '<option value="eu"' . ( $settings['friendly_endpoint'] === 'eu' ? ' selected' : '' ) . '>EU</option>';
-    echo '</select></p>';
+    foreach ( $settings['provider_order'] as $id ) {
+        if ( !isset( $providers[ $id ] ) ) {
+            continue;
+        }
+        nt_captcha_hub_admin_modal( $id, $providers[ $id ], $settings );
+    }
 
-    echo '<p><label for="nt-mcaptcha">mCaptcha instance URL</label><br>';
-    echo '<input type="url" id="nt-mcaptcha" name="mcaptcha_instance" value="' . yourls_esc_attr( $settings['mcaptcha_instance'] ) . '" size="60" placeholder="https://mcaptcha.example"></p>';
-
-    echo '<p><label for="nt-hosts">Turnstile hostnames</label><br>';
-    echo '<input type="text" id="nt-hosts" name="turnstile_hosts" value="' . yourls_esc_attr( $settings['turnstile_hosts'] ) . '" size="60">';
-    echo '<br><small>Comma-separated production hostnames. localhost is ignored.</small></p>';
-
-    echo '<p><button type="submit" name="nt_captcha_hub_save" value="1">Save settings</button> ';
-    echo '<button type="submit" name="nt_captcha_hub_test" value="1">Test stored secret</button></p>';
     echo '</form>';
-    echo '<p>Turnstile, Friendly Captcha, reCAPTCHA, and mCaptcha stay unused until you paste their keys here. The live site stays on hCaptcha until those keys exist.</p>';
+    foreach ( $settings['provider_order'] as $id ) {
+        if ( !isset( $providers[ $id ] ) ) {
+            continue;
+        }
+        nt_captcha_hub_admin_info_modal( $id, $providers[ $id ] );
+    }
+    echo '<p>Only providers with keys can be used. With only hCaptcha keys configured, the live site stays on hCaptcha even if other providers are listed first.</p>';
     echo '</div>';
+    echo '<script src="' . yourls_esc_attr( nt_captcha_hub_asset( 'hub-admin.js' ) ) . '" defer></script>';
 }
 
-function nt_captcha_hub_admin_nonce_ok() {
-    $nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? $_POST['nonce'] : '';
-    return hash_equals( yourls_create_nonce( 'nt_captcha_hub' ), $nonce );
+function nt_captcha_hub_admin_info_modal( $id, array $provider ) {
+    $info = nt_captcha_hub_provider_info( $id );
+    if ( !is_array( $info ) ) {
+        return;
+    }
+    echo '<div class="nt-hub-modal nt-hub-info-modal" id="nt-hub-info-' . yourls_esc_attr( $id ) . '" hidden data-provider="' . yourls_esc_attr( $id ) . '">';
+    echo '<div class="nt-hub-modal-backdrop" data-info-close="1"></div>';
+    echo '<div class="nt-hub-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="nt-hub-info-title-' . yourls_esc_attr( $id ) . '">';
+    echo '<h3 id="nt-hub-info-title-' . yourls_esc_attr( $id ) . '">' . yourls_esc_html( $provider['label'] ) . '</h3>';
+    echo '<p>' . yourls_esc_html( $info['summary'] ) . '</p>';
+    echo '<p><strong>Origin:</strong> ' . yourls_esc_html( $info['origin'] ) . '</p>';
+    echo '<p><strong>Released:</strong> ' . yourls_esc_html( nt_captcha_hub_provider_release_label( $id ) ) . '</p>';
+    if ( !empty( $info['released_note'] ) ) {
+        echo '<p>' . yourls_esc_html( $info['released_note'] ) . '</p>';
+    }
+    echo '<p>' . yourls_esc_html( nt_captcha_hub_protection_note() ) . '</p>';
+    echo '<p>' . yourls_esc_html( $info['keys_help'] ) . '</p>';
+    echo '<ul class="nt-hub-info-links">';
+    foreach ( (array) $info['links'] as $link ) {
+        $label = isset( $link['label'] ) ? (string) $link['label'] : '';
+        $url   = isset( $link['url'] ) ? (string) $link['url'] : '';
+        if ( $label === '' || $url === '' || !nt_captcha_hub_str_starts_with( $url, 'https://' ) ) {
+            continue;
+        }
+        echo '<li><a href="' . yourls_esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . yourls_esc_html( $label ) . '</a></li>';
+    }
+    echo '</ul>';
+    echo '<p class="nt-hub-modal-actions"><button type="button" class="nt-hub-info-close" data-info-close="1">Close</button></p>';
+    echo '</div></div>';
 }
 
-function nt_captcha_hub_admin_save() {
-    if ( !nt_captcha_hub_admin_nonce_ok() ) {
-        return yourls_notice_box( 'The settings form expired. Please try again.' );
-    }
-    $current = nt_captcha_hub_settings();
-    $next    = $current;
-    $next['provider'] = isset( $_POST['provider'] ) && is_string( $_POST['provider'] ) ? $_POST['provider'] : $current['provider'];
-    $next['site_key'] = isset( $_POST['site_key'] ) && is_string( $_POST['site_key'] ) ? trim( $_POST['site_key'] ) : '';
-    $posted_secret    = isset( $_POST['secret'] ) && is_string( $_POST['secret'] ) ? trim( $_POST['secret'] ) : '';
-    if ( $posted_secret !== '' ) {
-        $next['secret'] = $posted_secret;
-    }
-    $next['protect_admin']      = !empty( $_POST['protect_admin'] ) ? '1' : '0';
-    $next['protect_shorten']    = !empty( $_POST['protect_shorten'] ) ? '1' : '0';
-    $next['protect_upload']     = !empty( $_POST['protect_upload'] ) ? '1' : '0';
-    $next['recaptcha_v3_score'] = isset( $_POST['recaptcha_v3_score'] ) && is_string( $_POST['recaptcha_v3_score'] ) ? $_POST['recaptcha_v3_score'] : '0.5';
-    $next['friendly_endpoint']  = isset( $_POST['friendly_endpoint'] ) && is_string( $_POST['friendly_endpoint'] ) ? $_POST['friendly_endpoint'] : 'global';
-    $next['mcaptcha_instance']  = isset( $_POST['mcaptcha_instance'] ) && is_string( $_POST['mcaptcha_instance'] ) ? $_POST['mcaptcha_instance'] : '';
-    $next['turnstile_hosts']    = isset( $_POST['turnstile_hosts'] ) && is_string( $_POST['turnstile_hosts'] ) ? $_POST['turnstile_hosts'] : $current['turnstile_hosts'];
-    $_POST['secret'] = '';
-    nt_captcha_hub_save_settings( $next );
-    return yourls_notice_box( 'Captcha Hub settings saved.' );
-}
+function nt_captcha_hub_admin_modal( $id, array $provider, array $settings ) {
+    $overlay = nt_captcha_hub_settings_for_provider( $id, $settings );
+    $masked  = nt_captcha_hub_mask_secret( $overlay['secret'] );
+    echo '<div class="nt-hub-modal" id="nt-hub-modal-' . yourls_esc_attr( $id ) . '" hidden data-provider="' . yourls_esc_attr( $id ) . '">';
+    echo '<div class="nt-hub-modal-backdrop" data-close="1"></div>';
+    echo '<div class="nt-hub-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="nt-hub-modal-title-' . yourls_esc_attr( $id ) . '">';
+    echo '<h3 id="nt-hub-modal-title-' . yourls_esc_attr( $id ) . '">Edit ' . yourls_esc_html( $provider['label'] ) . '</h3>';
+    echo '<p><label>Site key<br><input type="text" class="nt-hub-modal-field" data-field="site_key" value="' . yourls_esc_attr( $overlay['site_key'] ) . '" size="48" autocomplete="off" disabled></label></p>';
+    echo '<p><label>Secret key<br><input type="password" class="nt-hub-modal-field" data-field="secret" value="" size="48" autocomplete="new-password" placeholder="' . yourls_esc_attr( $masked !== '' ? $masked : 'Paste a new secret' ) . '" disabled></label>';
+    echo '<br><small>Leave blank to keep the stored secret. Current value: ' . yourls_esc_html( $masked !== '' ? $masked : 'not set' ) . '</small></p>';
 
-function nt_captcha_hub_admin_test() {
-    if ( !nt_captcha_hub_admin_nonce_ok() ) {
-        return yourls_notice_box( 'The settings form expired. Please try again.' );
+    if ( $id === 'turnstile' ) {
+        echo '<p><label>Turnstile hostnames<br><input type="text" class="nt-hub-modal-field" data-field="turnstile_hosts" value="' . yourls_esc_attr( $settings['turnstile_hosts'] ) . '" size="48" disabled></label>';
+        echo '<br><small>Comma-separated production hostnames. localhost is ignored.</small></p>';
     }
-    $result = nt_captcha_hub_probe_secret();
-    $ok     = !empty( $result['ok'] );
-    $msg    = isset( $result['message'] ) ? (string) $result['message'] : 'Test finished.';
-    return yourls_notice_box( ( $ok ? 'Test passed. ' : 'Test failed. ' ) . yourls_esc_html( $msg ) );
+    if ( $id === 'recaptcha_v3' ) {
+        echo '<p><label>reCAPTCHA v3 minimum score<br><input type="text" class="nt-hub-modal-field" data-field="recaptcha_v3_score" value="' . yourls_esc_attr( $settings['recaptcha_v3_score'] ) . '" size="6" disabled></label></p>';
+    }
+    if ( $id === 'friendly' ) {
+        echo '<p><label>Friendly Captcha endpoint<br><select class="nt-hub-modal-field" data-field="friendly_endpoint" disabled>';
+        echo '<option value="global"' . ( $settings['friendly_endpoint'] === 'global' ? ' selected' : '' ) . '>Global</option>';
+        echo '<option value="eu"' . ( $settings['friendly_endpoint'] === 'eu' ? ' selected' : '' ) . '>EU</option>';
+        echo '</select></label></p>';
+    }
+    if ( $id === 'mcaptcha' ) {
+        echo '<p><label>mCaptcha instance URL<br><input type="url" class="nt-hub-modal-field" data-field="mcaptcha_instance" value="' . yourls_esc_attr( $settings['mcaptcha_instance'] ) . '" size="48" placeholder="https://mcaptcha.example" disabled></label></p>';
+    }
+
+    echo '<p class="nt-hub-modal-actions">';
+    echo '<button type="submit" class="nt-hub-modal-save" name="nt_captcha_hub_save_provider" value="' . yourls_esc_attr( $id ) . '" disabled>Save</button> ';
+    echo '<button type="submit" class="nt-hub-modal-test" name="nt_captcha_hub_test" value="1" disabled>Test stored secret</button> ';
+    echo '<button type="button" class="nt-hub-modal-cancel" data-close="1">Cancel</button>';
+    echo '</p></div></div>';
 }
